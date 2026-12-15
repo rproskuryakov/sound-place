@@ -18,16 +18,16 @@ export interface City {
 }
 
 export interface Programme {
+  credit: string;
   edition: string;
   heading: string;
   tagline: string;
   caption: string;
-  host: string;
 }
 
 // Fixture data. Replace with live city signals once the backend exists.
 export const programme: Programme = {
-  host: 'Maycon Ananias',
+  credit: 'Rodion Proskuriakov',
   edition: 'Live tonight · No. 01',
   heading: 'Sound-Place',
   tagline: 'Two cities, one orchestra of strings',

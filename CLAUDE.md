@@ -6,7 +6,7 @@ Sound-Place: a generative piece that selects and layers pre-written string piece
 
 ## State of the repo
 
-- Design phase only. No implementation, build system, tests or dependencies exist.
+- Design phase plus a static frontend in `frontend/` (fixtures only). There is no backend, audio engine or tests yet.
 - `main.py` is an unmodified PyCharm template. Replace or delete it once real code exists.
 - `.idea/` is untracked IDE config. Don't commit it.
 - The zip is untracked. When reading it, extract to a scratch directory, not the repo root.
@@ -31,8 +31,20 @@ Main (two city panels, weaving lines, play and "feels like the city" buttons), L
 - The weaving-lines diagram is inline SVG with a `<title>` for accessibility.
 - UI must be readable in light and dark mode and keyboard-usable. Animate only on change.
 
+## Frontend (`frontend/`)
+
+Astro 7 + TypeScript (strict), static output, no UI framework and no client JS yet. Run all commands from `frontend/`.
+
+- `npm run dev` starts the dev server at http://localhost:4321. Astro 7 detaches it into its own process, so use `astro dev stop`, `astro dev status` and `astro dev logs` to manage it.
+- `npm run build` runs `astro check` and then `astro build`. `npm run check` runs only the type check.
+- Layout: `src/pages/index.astro` (the single page), `src/components/` (`CityPanel`, `Weave`), `src/layouts/Base.astro`, `src/styles/global.css` (palette and font CSS variables), `public/images/` (city photos).
+- All content comes from fixtures in `src/data/cities.ts` (typed `City` and `Programme`). Change the fixtures, not the components, to change what the page shows. This file is where live city signals plug in later.
+- Keep the mockup's look: use the CSS variables, keep Lisbon amber and Tbilisi teal separate, and keep the photo credits (CC BY / CC BY-SA) visible under each panel.
+- The Listen and "This feels like the city" buttons are placeholders with no behaviour yet.
+- Not yet built: Library, Mapping, Moments and About pages.
+
 ## Working style
 
 - Plain, calm, concert-programme tone in copy. Avoid app-style jargon.
-- The stack is undecided. Ask before choosing a language, framework or data sources (city data feeds, audio engine, sample library).
+- The frontend stack is Astro + TypeScript. The backend stack is undecided: ask before choosing a language, framework or data sources (city data feeds, audio engine, sample library).
 - Open decisions: live stream vs installation vs album, starting city, sampled vs recorded strings.
