@@ -97,7 +97,7 @@ flowchart TB
 | Signal ingestor | Polls each source on its own schedule, normalises and stores readings, falls back when a source fails. | Scheduled worker in the API's language |
 | Selection engine | Applies the composer's mappings to current signals and the library to produce a score for each city. | Worker in the API's language |
 | Database | Source of truth for all structured data. | Postgres **(proposed)** |
-| Sample storage | Audio files, served through a CDN. | S3-compatible bucket **(proposed)** |
+| Sample storage | Audio files, served through a CDN. | Cloudflare R2 behind a custom domain (see section 11) |
 
 ### Key decisions
 
@@ -454,7 +454,8 @@ The pipeline from signals to score is a chain of pure functions. Only the adapte
 3. In-browser audio only, or also a server-rendered stream for the first public release? This depends on the answer to "live stream, installation or album" in the design doc.
 4. Listener sync: is loose sync enough, or does the installation case need tight sync?
 5. How much should listener feedback move the mappings, and who approves changes? Proposed: feedback only changes ranking weights, and the composer approves any change to the mapping rules.
-6. Sampled string library to use, and how piece audio is recorded and exported (format, loudness, loop points).
+6. Sampled string library to use, and how piece audio is recorded and exported (loudness, loop points). The delivery formats are proposed in section 11, subject to a Safari check.
+7. Confirm R2's current pricing and free tier, and which formats Safari decodes without gaps (section 11).
 
 ## 10. Data provider research
 
@@ -481,3 +482,43 @@ Traffic is sampled at a few road points per city, so the engine needs a configur
 3. **Traffic:** TomTom if it covers both cities. If Tbilisi has no live flow, use a time-of-day traffic profile for Tbilisi and mark those readings `is_fallback`, as section 6 already provides.
 4. **Street sound:** do not depend on a feed. Proposed: derive `sound` from traffic, time of day and weather. Alternative: the composer supplies field recordings that map to this signal. If real audio is wanted, search specifically for Radio Aporee, Locus Sonus and municipal noise-monitoring data.
 5. **Polling budget:** two cities polled every 5 minutes is about 580 weather calls a day. Traffic is about 290 calls a day per sample point, so 3 points in each city is roughly 1,700 calls a day (about 52K a month). Both fit inside the free limits above, but the HERE free tier would not cover traffic.
+
+## 11. Sample storage and delivery
+
+Status: **decided (proposed to the team): Cloudflare R2 behind a custom domain.** The site already runs on Cloudflare Workers, so this adds no second provider.
+
+### Decision
+
+Audio files for the library are stored in a Cloudflare R2 bucket and served to the browser player through a custom domain (for example `samples.<domain>`), so they are cached at Cloudflare's edge.
+
+Reasons:
+
+- R2 is S3-compatible, so the composer can upload with ordinary tools and the Library page can later upload through the API.
+- R2 has no egress fees, as far as I know, which matters because every listener downloads every piece. **(open)** Confirm current pricing and the free tier before relying on this.
+- It binds to a Worker, so the backend can read and write samples without extra credentials.
+- It matches the earlier proposal of an S3-compatible bucket with a CDN, so the container diagram does not change.
+
+### Configuration rules
+
+1. **Custom domain, not `r2.dev`.** The public `r2.dev` address is meant for testing and is rate limited. Production traffic goes through the custom domain to get full CDN caching.
+2. **CORS.** The player fetches files with `fetch` and decodes them with the Web Audio API. If samples are on a different origin from the site, the bucket needs a CORS rule allowing the site's origin.
+3. **Immutable, hashed filenames.** Name files by content hash, for example `p_014.3f9a1c.opus`, and serve them with `Cache-Control: public, max-age=31536000, immutable`. Replacing a piece creates a new filename, so no listener hears a stale file. The library table maps each piece id to its current filename, and the score refers to pieces by id.
+4. **Fixed loudness at export.** Export every piece at the same target loudness so layers sit at comparable volume.
+
+### Formats **(proposed)**
+
+- Pieces are short, so the player downloads and decodes each whole file instead of streaming. This also gives sample-accurate scheduling for layering.
+- Loops and joins need gapless playback. MP3 and AAC add silence at the start and end, which breaks gapless loops. Opus in an Ogg container avoids this.
+- Proposed delivery: Opus as the primary format, with an AAC fallback for browsers that cannot decode it. The player picks the first format the browser supports. **(open)** Verify Safari's Opus support and gapless behaviour before committing.
+
+### Options considered
+
+| Option | Verdict |
+|---|---|
+| Samples in the repo, served as Worker static assets | Fine for the first ten-minute demo (about 30 short files), but it bloats git history permanently and the composer would have to commit to change a piece. Move to R2 as soon as the library changes. |
+| A bucket from another provider behind Cloudflare | Adds a second account and bill for no benefit. |
+| A server-rendered continuous stream | A different container, planned for weeks 9 to 12 (see key decision 6). It does not replace piece storage. |
+
+### Not done yet
+
+- No bucket exists and `frontend/wrangler.jsonc` has no R2 binding. The site is assets-only today. A binding needs a Worker script, so it waits for the backend work.
