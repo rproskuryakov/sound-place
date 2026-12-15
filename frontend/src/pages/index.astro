@@ -23,7 +23,10 @@ const caption = captionFor(conversation, cities);
     <Weave mode={conversation.mode} />
     <p class="cap" aria-live="polite">{caption}</p>
     <div class="bot">
-      <button class="listen" type="button" data-play>Listen</button>
+      <button class="listen" type="button" data-play>
+        <span class="play" aria-hidden="true" data-icon>▷</span>
+        <span class="txt"><span data-label>Listen to the cities</span><small>{programme.listenNote}</small></span>
+      </button>
       <p class="status" role="status" data-status></p>
     </div>
     <Faq />
@@ -38,19 +41,23 @@ const caption = captionFor(conversation, cities);
 
   const root = document.querySelector<HTMLElement>('[data-player]')!;
   const play = root.querySelector<HTMLButtonElement>('[data-play]')!;
+  const label = play.querySelector<HTMLElement>('[data-label]')!;
+  const icon = play.querySelector<HTMLElement>('[data-icon]')!;
   const status = root.querySelector<HTMLElement>('[data-status]')!;
   const feelButtons = root.querySelectorAll<HTMLButtonElement>('[data-feel]');
 
   const labels: Record<State, string> = {
-    idle: 'Listen',
+    idle: 'Listen to the cities',
     loading: 'Tuning the strings…',
     playing: 'Pause',
-    paused: 'Listen',
+    paused: 'Listen to the cities',
   };
+  const icons: Record<State, string> = { idle: '▷', loading: '…', playing: '❚❚', paused: '▷' };
 
   function setState(state: State) {
     root.dataset.state = state;
-    play.textContent = labels[state];
+    label.textContent = labels[state];
+    icon.textContent = icons[state];
     play.disabled = state === 'loading';
     play.setAttribute('aria-busy', String(state === 'loading'));
     status.textContent = state === 'loading' ? 'Tuning the strings…' : '';
@@ -88,16 +95,22 @@ const caption = captionFor(conversation, cities);
 
   .top { display: flex; justify-content: space-between; gap: 12px; padding: 12px 18px; font: italic 14px/1.2 var(--serif); letter-spacing: .02em; border-bottom: 1px solid var(--rule); color: var(--muted-strong); }
   .title { padding: 24px 18px 18px; text-align: center; }
-  .title h1 { margin: 0; font-weight: 400; font-size: 42px; line-height: 1; font-style: italic; color: var(--text-strong); }
+  .title h1 { margin: 0; font-weight: 400; font-size: 52px; line-height: 1; font-style: italic; color: var(--text-strong); }
   .title p { margin: 10px 0 0; font: italic 17px var(--serif); color: var(--muted); }
   .title .meta { margin-top: 6px; font-size: 15px; color: var(--muted); }
-  .pan { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; padding: 6px 18px 20px; }
+  .pan { display: grid; gap: 18px; padding: 6px 18px 20px; }
+  .pan { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  @media (max-width: 480px) { .pan { gap: 12px; padding-inline: 14px; } }
 
   .cap { margin: 0; text-align: center; font: italic 17px var(--serif); padding: 4px 18px 16px; color: var(--text-soft); }
 
   .bot { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 0 18px 20px; }
   .status { margin: 0; min-height: 1.4em; font: italic 14px var(--serif); color: var(--muted); }
-  .listen { cursor: pointer; padding: 12px 38px; border-radius: 999px; border: 1px solid var(--accent-fill); background: var(--accent-fill); color: var(--on-accent); font: italic 18px var(--serif); }
+  .listen { cursor: pointer; display: flex; align-items: center; gap: 15px; padding: 0; border: 0; background: transparent; color: var(--text-strong); font: italic 20px var(--serif); text-align: left; }
+  .listen .play { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; border: 1px solid var(--outline); font: 18px var(--sans); transition: border-color .3s, color .3s; }
+  .listen:hover:not(:disabled) .play, [data-state='playing'] .listen .play { border-color: var(--accent-fill); color: var(--accent-fill); }
+  .listen .txt { display: flex; flex-direction: column; }
+  .listen small { margin-top: 3px; font: italic 14px var(--serif); color: var(--muted); }
   .listen:disabled { opacity: .7; cursor: default; }
 
   /* On small screens the main action stays within reach. */

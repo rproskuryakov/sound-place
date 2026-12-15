@@ -50,15 +50,23 @@ export interface Programme {
   tagline: string;
   /** One plain line on what the piece is. */
   meta: string;
+  /** Small line under the Listen button. */
+  listenNote: string;
+  /** Footer line, with the year. */
+  footer: string;
+  year: string;
 }
 
 // Fixture data. Replace with live city signals once the backend exists.
 export const programme: Programme = {
-  credit: 'Rodion Proskuriakov',
-  edition: 'Live tonight · No. 01',
-  heading: 'Sound-Place',
-  tagline: 'Two cities, one orchestra of strings',
+  credit: 'Sound-Place',
+  edition: 'Live tonight · Vol. 001',
+  heading: 'Cities in resonance.',
+  tagline: 'Two places. One composition.',
   meta: 'Every note is written by a composer.',
+  listenNote: 'A composition in two movements',
+  footer: 'An experiment in sound and place',
+  year: '2026',
 };
 
 export const faq: FaqItem[] = [
@@ -100,7 +108,7 @@ export const cities: City[] = [
   {
     id: 'lisbon',
     name: 'Lisbon',
-    side: 'Side I',
+    side: 'Side A',
     time: '19:42',
     phase: 'Golden hour',
     description: 'Busy streets, a soft breeze, the light going low.',
@@ -122,7 +130,7 @@ export const cities: City[] = [
   {
     id: 'tbilisi',
     name: 'Tbilisi',
-    side: 'Side II',
+    side: 'Side B',
     time: '22:42',
     phase: 'Night',
     description: 'Quiet streets, still air, city lights.',

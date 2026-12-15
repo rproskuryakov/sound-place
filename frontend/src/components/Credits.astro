@@ -1,5 +1,6 @@
 ---
 import type { City } from '../data/cities';
+import { programme } from '../data/cities';
 
 interface Props {
   cities: City[];
@@ -8,6 +9,8 @@ const { cities } = Astro.props;
 ---
 
 <footer class="credits">
+  <p class="line"><span>{programme.footer}</span><span>{programme.year}</span></p>
+  <p>
   Photographs, cropped and darkened, via Wikimedia Commons:{' '}
   {
     cities.map((c, i) => (
@@ -17,9 +20,12 @@ const { cities } = Astro.props;
       </>
     ))
   }
+  </p>
 </footer>
 
 <style>
   .credits { padding: 14px 18px 18px; border-top: 1px solid var(--rule); font: 12px/1.6 var(--sans); color: var(--muted); text-align: center; }
+  p { margin: 0; }
+  .line { display: flex; justify-content: space-between; margin-bottom: 8px; font: italic 14px var(--serif); color: var(--muted-strong); }
   a { color: var(--muted); }
 </style>
