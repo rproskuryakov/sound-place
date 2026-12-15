@@ -1,0 +1,24 @@
+---
+// Decorative waveform: the left half is Lisbon (amber), the right half Tbilisi (teal).
+// Bars are deterministic so the build is stable. Replace with real levels later.
+const bars = 100;
+const step = 340 / bars;
+const lines = Array.from({ length: bars }, (_, i) => {
+  const x = 1 + i * step;
+  const a = Math.abs(Math.sin(i * 1.7) * 0.6 + Math.sin(i * 0.43 + 1) * 0.4);
+  const half = 2 + a * 24;
+  return { x: x.toFixed(1), y1: (26 - half).toFixed(1), y2: (26 + half).toFixed(1), city: i < bars / 2 ? 'lisbon' : 'tbilisi' };
+});
+---
+
+<div class="wave">
+  <svg viewBox="0 0 340 52" role="img" aria-labelledby="wave-title">
+    <title id="wave-title">A waveform, amber for Lisbon on the left and teal for Tbilisi on the right</title>
+    {lines.map((l) => <line x1={l.x} x2={l.x} y1={l.y1} y2={l.y2} stroke={`var(--${l.city})`} stroke-width="1.2" />)}
+  </svg>
+</div>
+
+<style>
+  .wave { padding: 16px 18px 6px; border-top: 1px solid var(--rule); }
+  svg { display: block; width: 100%; height: auto; }
+</style>

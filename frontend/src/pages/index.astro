@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import CityPanel from '../components/CityPanel.astro';
-import Weave from '../components/Weave.astro';
+import Waveform from '../components/Waveform.astro';
 import Credits from '../components/Credits.astro';
 import Faq from '../components/Faq.astro';
 import { cities, conversation, programme, captionFor } from '../data/cities';
@@ -20,7 +20,7 @@ const caption = captionFor(conversation, cities);
     <section class="pan">
       {cities.map((city) => <CityPanel city={city} />)}
     </section>
-    <Weave mode={conversation.mode} />
+    <Waveform />
     <p class="cap" aria-live="polite">{caption}</p>
     <div class="bot">
       <button class="listen" type="button" data-play>

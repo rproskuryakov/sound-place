@@ -59,7 +59,7 @@ export interface Programme {
 
 // Fixture data. Replace with live city signals once the backend exists.
 export const programme: Programme = {
-  credit: 'Sound-Place',
+  credit: 'Rodion Proskuriakov',
   edition: 'Live tonight · Vol. 001',
   heading: 'Cities in resonance.',
   tagline: 'Two places. One composition.',
