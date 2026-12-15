@@ -7,7 +7,6 @@ Sound-Place: a generative piece that selects and layers pre-written string piece
 ## State of the repo
 
 - Design phase plus a static frontend in `frontend/` (fixtures only). There is no backend, audio engine or tests yet.
-- `main.py` is an unmodified PyCharm template. Replace or delete it once real code exists.
 - `.idea/` is untracked IDE config. Don't commit it.
 - The zip is untracked. When reading it, extract to a scratch directory, not the repo root.
 

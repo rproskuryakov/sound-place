@@ -8,11 +8,11 @@ The two cities also answer each other. When it is night in Tbilisi and dusk in L
 
 ## Status
 
-Design phase. The repo holds a design document and a static HTML mockup. There is no working implementation yet. `main.py` is an untouched PyCharm template.
+Design phase. The repo holds a design document, a static HTML mockup and an Astro frontend in `frontend/` that renders fixture data. There is no backend or audio yet.
 
 | Path | What it is |
 |---|---|
-| [`docs/system-design.md`](docs/system-design.md) | Design and plan (source of truth) |
+| [`docs/system-design.md`](docs/system-design.md) | System design: goals, C4 architecture, data model, phasing (source of truth) |
 | `Sound-Place Mockup and Design Doc.zip` | Original archive with the design doc and `sound-place/sound-place-mockup.html`, a static single-page mockup with no scripts (untracked) |
 
 To view the mockup, unzip the archive and open `sound-place-mockup.html` in a browser.
