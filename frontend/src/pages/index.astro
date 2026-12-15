@@ -3,6 +3,7 @@ import Base from '../layouts/Base.astro';
 import CityPanel from '../components/CityPanel.astro';
 import Weave from '../components/Weave.astro';
 import Credits from '../components/Credits.astro';
+import Faq from '../components/Faq.astro';
 import { cities, conversation, programme, captionFor } from '../data/cities';
 
 const caption = captionFor(conversation, cities);
@@ -14,6 +15,7 @@ const caption = captionFor(conversation, cities);
     <header class="title">
       <h1>{programme.heading}</h1>
       <p>{programme.tagline}</p>
+      <p class="meta">{programme.meta}</p>
     </header>
     <section class="pan">
       {cities.map((city) => <CityPanel city={city} />)}
@@ -24,6 +26,7 @@ const caption = captionFor(conversation, cities);
       <button class="listen" type="button" data-play>Listen</button>
       <p class="status" role="status" data-status></p>
     </div>
+    <Faq />
     <Credits cities={cities} />
   </main>
 </Base>
@@ -87,6 +90,7 @@ const caption = captionFor(conversation, cities);
   .title { padding: 24px 18px 18px; text-align: center; }
   .title h1 { margin: 0; font-weight: 400; font-size: 42px; line-height: 1; font-style: italic; color: var(--text-strong); }
   .title p { margin: 10px 0 0; font: italic 17px var(--serif); color: var(--muted); }
+  .title .meta { margin-top: 6px; font-size: 15px; color: var(--muted); }
   .pan { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; padding: 6px 18px 20px; }
 
   .cap { margin: 0; text-align: center; font: italic 17px var(--serif); padding: 4px 18px 16px; color: var(--text-soft); }

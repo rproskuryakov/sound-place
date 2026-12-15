@@ -38,11 +38,18 @@ export interface Conversation {
   key?: string;
 }
 
+export interface FaqItem {
+  question: string;
+  answer: string;
+}
+
 export interface Programme {
   credit: string;
   edition: string;
   heading: string;
   tagline: string;
+  /** One plain line on what the piece is. */
+  meta: string;
 }
 
 // Fixture data. Replace with live city signals once the backend exists.
@@ -51,7 +58,36 @@ export const programme: Programme = {
   edition: 'Live tonight · No. 01',
   heading: 'Sound-Place',
   tagline: 'Two cities, one orchestra of strings',
+  meta: 'Every note is written by a composer.',
 };
+
+export const faq: FaqItem[] = [
+  {
+    question: 'What is Sound-Place?',
+    answer:
+      'A piece of music that listens to two cities, Lisbon and Tbilisi, and plays a composer’s string pieces in response. When it is night in one and dusk in the other, the two voices share a key and answer each other.',
+  },
+  {
+    question: 'Is an AI writing this music?',
+    answer:
+      'No. The system never writes music. It only chooses which of the composer’s short pieces to play and how to layer them. Everything you hear was written by a person.',
+  },
+  {
+    question: 'How do the cities change what I hear?',
+    answer:
+      'The light, the weather, the traffic and the sound of the streets steer which pieces play. Busy streets bring more movement, and fading light brings a darker register.',
+  },
+  {
+    question: 'What does “This feels like” do?',
+    answer:
+      'It tells the system that this moment suits that city. Those taps help it learn what each city should sound like, and the composer has the final say on anything that is released.',
+  },
+  {
+    question: 'Is this the real thing?',
+    answer:
+      'Not yet. This is a prototype: the sound is simulated and the city details are sample data.',
+  },
+];
 
 export const conversation: Conversation = {
   mode: 'answering',

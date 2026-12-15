@@ -1,0 +1,28 @@
+---
+import { faq } from '../data/cities';
+---
+
+<section class="faq" aria-labelledby="faq-h">
+  <h2 id="faq-h">Questions</h2>
+  {
+    faq.map((item) => (
+      <details>
+        <summary>{item.question}</summary>
+        <p>{item.answer}</p>
+      </details>
+    ))
+  }
+</section>
+
+<style>
+  .faq { padding: 8px 18px 20px; border-top: 1px solid var(--rule); }
+  h2 { margin: 12px 0 6px; font: italic 400 22px var(--serif); color: var(--text-strong); text-align: center; }
+  details { border-bottom: 1px solid var(--rule); }
+  details:last-child { border-bottom: 0; }
+  summary { cursor: pointer; padding: 12px 0; font: italic 17px var(--serif); color: var(--text); list-style: none; display: flex; justify-content: space-between; gap: 12px; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: '+'; color: var(--muted); font-style: normal; }
+  details[open] summary::after { content: '–'; }
+  summary:hover { color: var(--text-strong); }
+  p { margin: 0 0 14px; font: 16px/1.5 var(--serif); color: var(--text-soft); }
+</style>
