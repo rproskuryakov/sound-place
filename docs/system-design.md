@@ -52,8 +52,8 @@ flowchart TB
 Notes:
 
 - Sound-Place has two kinds of user: listeners (anonymous) and the composer (authenticated).
-- **(open)** Which providers to use for weather, traffic and street sound. Sun position can be computed locally from coordinates and time, so it needs no external service.
-- **(open)** Street sound has no obvious free source. Options: a public live audio stream analysed for loudness, a noise-level API, or a proxy such as time of day plus traffic. This is the riskiest data dependency. The design must work without it (see section 6).
+- Provider research (December 2026) is summarised in [section 10](#10-data-provider-research). Short version: light and weather are solved, traffic is likely fine for Lisbon but unconfirmed for Tbilisi, and street sound has no usable source.
+- **(open)** Street sound: the design must work without it (see section 6). Proposed: derive the `sound` signal from traffic, time of day and weather unless the composer wants field recordings.
 
 ## 3. Level 2: Containers
 
@@ -450,8 +450,34 @@ The pipeline from signals to score is a chain of pure functions. Only the adapte
 ## 9. Open questions
 
 1. Backend language and host. TypeScript on Node would share types with the frontend.
-2. Data providers for weather, traffic and street sound, and their cost and licence terms.
+2. Data providers: weather and light are chosen (section 10). Still open: confirm TomTom traffic coverage for Tbilisi, choose a street-sound approach, and decide whether the project is commercial (affects Open-Meteo licensing).
 3. In-browser audio only, or also a server-rendered stream for the first public release? This depends on the answer to "live stream, installation or album" in the design doc.
 4. Listener sync: is loose sync enough, or does the installation case need tight sync?
 5. How much should listener feedback move the mappings, and who approves changes? Proposed: feedback only changes ranking weights, and the composer approves any change to the mapping rules.
 6. Sampled string library to use, and how piece audio is recorded and exported (format, loudness, loop points).
+
+## 10. Data provider research
+
+Findings from a web search in December 2026. These come from search-result summaries and have **not been tested with real API calls**. Verify prices, limits and coverage on the official pages before committing.
+
+| Signal | Candidate | Free allowance and terms | Status |
+|---|---|---|---|
+| Light | Computed locally (for example the `suncalc` library) from coordinates and time | No service, no limits | **Chosen (proposed)** |
+| Weather | [Open-Meteo](https://open-meteo.com/en/terms) | No API key. Under 10,000 calls a day, 5,000 an hour and 600 a minute. CC BY 4.0 attribution required. **Free API is for non-commercial use only**; commercial use needs a [paid plan](https://open-meteo.com/en/pricing) (prices not verified). | **Chosen (proposed)** for the prototype |
+| Traffic | [TomTom Flow Segment Data](https://docs.tomtom.com/pricing) | Listed as 200K free requests a month; a FAQ states a different daily figure, so confirm. Data updates every minute. Returns 429 above limits. | Candidate. Lisbon likely fine, **Tbilisi coverage unconfirmed** |
+| Traffic | [HERE Traffic](https://developers.here.com/plans) | 5,000 free transactions a month, then about €2.20 per 1,000. Too small for continuous polling. | Fallback candidate only |
+| Street sound | None found | A live audio stream or noise API for either city was not found. [Soundcities](https://www.soundcities.com/projects.php) holds recordings, not live feeds. The [Sound of the City API](https://www.programmableweb.com/api/sound-city) is deactivated. Radio Aporee and Locus Sonus were not reached by the search. | **No source** |
+
+### Traffic coverage risk
+
+A third-party table lists Georgia as [fixed speeds only](https://developers.arcgis.com/rest/routing/network-coverage/), which would mean no live flow in Tbilisi. TomTom's [Traffic API market coverage page](https://developer.tomtom.com/online-traffic/market-coverage) did not show Georgia in the excerpts found, and nothing confirmed Portugal either. Next step: read that page and make one Flow Segment Data call near central Tbilisi and one near central Lisbon.
+
+Traffic is sampled at a few road points per city, so the engine needs a configured list of sample points for each city. This list belongs in the data (mappings and city config), not in code.
+
+### Decisions this implies
+
+1. **Light:** compute locally. No adapter network calls, no failure mode.
+2. **Weather:** Open-Meteo for the prototype. Revisit the licence before any monetised release (public stream, EP).
+3. **Traffic:** TomTom if it covers both cities. If Tbilisi has no live flow, use a time-of-day traffic profile for Tbilisi and mark those readings `is_fallback`, as section 6 already provides.
+4. **Street sound:** do not depend on a feed. Proposed: derive `sound` from traffic, time of day and weather. Alternative: the composer supplies field recordings that map to this signal. If real audio is wanted, search specifically for Radio Aporee, Locus Sonus and municipal noise-monitoring data.
+5. **Polling budget:** two cities polled every 5 minutes is about 580 weather calls a day. Traffic is about 290 calls a day per sample point, so 3 points in each city is roughly 1,700 calls a day (about 52K a month). Both fit inside the free limits above, but the HERE free tier would not cover traffic.
