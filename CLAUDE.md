@@ -36,6 +36,7 @@ Astro 7 + TypeScript (strict), static output, no UI framework and no client JS y
 
 - `npm run dev` starts the dev server at http://localhost:4321. Astro 7 detaches it into its own process, so use `astro dev stop`, `astro dev status` and `astro dev logs` to manage it.
 - `npm run build` runs `astro check` and then `astro build`. `npm run check` runs only the type check.
+- Deploy target is Cloudflare Workers with static assets (`wrangler.jsonc`, serving `dist/`; no Worker script or Astro adapter while the site is fully static). `npm run cf:dryrun` validates the config, `npm run cf:dev` serves the build locally, and `npm run deploy` publishes. Deploying needs a Cloudflare login (`npx wrangler login`) and is done by the user. Add an adapter only if server-side rendering is needed.
 - Layout: `src/pages/index.astro` (the single page), `src/components/` (`CityPanel`, `Weave`), `src/layouts/Base.astro`, `src/styles/global.css` (palette and font CSS variables), `public/images/` (city photos).
 - All content comes from fixtures in `src/data/cities.ts` (typed `City` and `Programme`). Change the fixtures, not the components, to change what the page shows. This file is where live city signals plug in later.
 - Keep the mockup's look: use the CSS variables, keep Lisbon amber and Tbilisi teal separate, and keep the photo credits (CC BY / CC BY-SA) visible under each panel.

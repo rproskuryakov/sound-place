@@ -1,0 +1,14 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "sound-place",
+  "compatibility_date": "2026-12-01",
+  // The prototype is a fully static Astro build, so no Worker script is needed.
+  // Workers serves the files in ./dist directly as static assets.
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page"
+  },
+  "observability": {
+    "enabled": true
+  }
+}

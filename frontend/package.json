@@ -7,11 +7,17 @@
     "dev": "astro dev",
     "build": "astro check && astro build",
     "preview": "astro preview",
-    "check": "astro check"
+    "check": "astro check",
+    "cf:dev": "npm run build && wrangler dev",
+    "cf:dryrun": "npm run build && wrangler deploy --dry-run",
+    "deploy": "npm run build && wrangler deploy"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.12",
     "astro": "^7.5.1",
     "typescript": "^6.0.3"
+  },
+  "devDependencies": {
+    "wrangler": "^4.173.1"
   }
 }
