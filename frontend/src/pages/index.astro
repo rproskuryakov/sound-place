@@ -1,0 +1,39 @@
+---
+import Base from '../layouts/Base.astro';
+import CityPanel from '../components/CityPanel.astro';
+import Weave from '../components/Weave.astro';
+import { cities, programme } from '../data/cities';
+---
+
+<Base>
+  <main class="ed">
+    <div class="top"><span>{programme.host}</span><span>{programme.edition}</span></div>
+    <header class="title">
+      <h1>{programme.heading}</h1>
+      <p>{programme.tagline}</p>
+    </header>
+    <section class="pan">
+      {cities.map((city) => <CityPanel city={city} />)}
+    </section>
+    <Weave />
+    <div class="cap">{programme.caption}</div>
+    <div class="bot">
+      <button class="b1" type="button">Listen</button>
+      <button class="b2" type="button">This feels like the city</button>
+    </div>
+  </main>
+</Base>
+
+<style>
+  .ed { font-family: var(--serif); background: var(--bg); color: var(--text); border-radius: 14px; overflow: hidden; max-width: 760px; width: 100%; }
+  .top { display: flex; justify-content: space-between; padding: 12px 18px; font: 12px/1 var(--sans); letter-spacing: .14em; text-transform: uppercase; border-bottom: 1px solid var(--rule); color: var(--muted-strong); }
+  .title { padding: 24px 18px 18px; text-align: center; }
+  .title h1 { margin: 0; font-weight: 400; font-size: 42px; line-height: 1; font-style: italic; color: var(--text-strong); }
+  .title p { margin: 10px 0 0; font: 13px var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+  .pan { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; padding: 6px 18px 18px; }
+  .cap { text-align: center; font: italic 15px var(--serif); padding: 0 18px 16px; color: var(--muted); }
+  .bot { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; padding: 0 18px 20px; }
+  button { cursor: pointer; padding: 10px 24px; font: 12px var(--sans); letter-spacing: .14em; text-transform: uppercase; }
+  .b1 { background: var(--lisbon-bright); color: var(--bg); border: 1px solid var(--lisbon-bright); }
+  .b2 { background: transparent; border: 1px solid var(--outline); color: var(--text); }
+</style>

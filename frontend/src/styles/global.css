@@ -1,0 +1,31 @@
+:root {
+  --bg-page: #050403;
+  --bg: #0e0c0b;
+  --bg-card: #1a1613;
+  --text: #efe6d6;
+  --text-strong: #f4ead8;
+  --text-soft: #dccfba;
+  --muted: #a29684;
+  --muted-strong: #b9ad9a;
+  --rule: #3a322a;
+  --outline: #6b5e4d;
+  --lisbon: #e39a4a;
+  --lisbon-bright: #e9b55f;
+  --tbilisi: #6fb3d2;
+  --serif: Georgia, 'Times New Roman', serif;
+  --sans: system-ui, sans-serif;
+}
+
+body {
+  margin: 0;
+  background: var(--bg-page);
+  display: flex;
+  justify-content: center;
+  padding: 24px;
+  font-family: var(--sans);
+}
+
+:focus-visible {
+  outline: 2px solid var(--lisbon-bright);
+  outline-offset: 2px;
+}

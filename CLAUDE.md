@@ -2,7 +2,7 @@
 
 ## Project
 
-Sound-Place: a generative piece that selects and layers pre-written string pieces based on live signals from Lisbon and Tbilisi. See `README.md` for the overview. The full design is in `Sound-Place Mockup and Design Doc.zip` (`sound-place/sound-place-design-implementation.md` and `sound-place/sound-place-mockup.html`).
+Sound-Place: a generative piece that selects and layers pre-written string pieces based on live signals from Lisbon and Tbilisi. See `README.md` for the overview. The full design is in `docs/system-design.md`. The static mockup (`sound-place/sound-place-mockup.html`) is only in the untracked `Sound-Place Mockup and Design Doc.zip`.
 
 ## State of the repo
 

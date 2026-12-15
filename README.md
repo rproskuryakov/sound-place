@@ -12,9 +12,8 @@ Design phase. The repo holds a design document and a static HTML mockup. There i
 
 | Path | What it is |
 |---|---|
-| `Sound-Place Mockup and Design Doc.zip` | Source of truth: contains the two files below |
-| `sound-place/sound-place-design-implementation.md` | Design and plan (in the zip) |
-| `sound-place/sound-place-mockup.html` | Static single-page mockup, no scripts (in the zip) |
+| [`docs/system-design.md`](docs/system-design.md) | Design and plan (source of truth) |
+| `Sound-Place Mockup and Design Doc.zip` | Original archive with the design doc and `sound-place/sound-place-mockup.html`, a static single-page mockup with no scripts (untracked) |
 
 To view the mockup, unzip the archive and open `sound-place-mockup.html` in a browser.
 
