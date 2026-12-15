@@ -1,0 +1,25 @@
+---
+import type { City } from '../data/cities';
+
+interface Props {
+  cities: City[];
+}
+const { cities } = Astro.props;
+---
+
+<footer class="credits">
+  Photographs, cropped and darkened, via Wikimedia Commons:{' '}
+  {
+    cities.map((c, i) => (
+      <>
+        <a href={c.credit.url}>“{c.credit.title}”</a> by {c.credit.author} ({c.credit.license})
+        {i < cities.length - 1 ? '; ' : '.'}
+      </>
+    ))
+  }
+</footer>
+
+<style>
+  .credits { padding: 14px 18px 18px; border-top: 1px solid var(--rule); font: 12px/1.6 var(--sans); color: var(--muted); text-align: center; }
+  a { color: var(--muted); }
+</style>

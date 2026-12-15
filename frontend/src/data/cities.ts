@@ -1,20 +1,41 @@
+export type CityId = 'lisbon' | 'tbilisi';
+
+export interface Piece {
+  name: string;
+  playing: boolean;
+}
+
+export interface Credit {
+  title: string;
+  url: string;
+  author: string;
+  license: string;
+}
+
 export interface City {
-  id: 'lisbon' | 'tbilisi';
+  id: CityId;
   name: string;
   side: string;
   time: string;
   phase: string;
   description: string;
   nowPlaying: string;
-  color: string;
+  pieces: Piece[];
+  /** Shown quietly when a data source is estimated, never as an error. */
+  note?: string;
   image: string;
   imageAlt: string;
-  credit: {
-    title: string;
-    url: string;
-    author: string;
-    license: string;
-  };
+  credit: Credit;
+}
+
+export type ConversationMode = 'answering' | 'sharing' | 'apart';
+
+export interface Conversation {
+  mode: ConversationMode;
+  /** Only used when mode is 'answering'. */
+  answerer?: CityId;
+  caller?: CityId;
+  key?: string;
 }
 
 export interface Programme {
@@ -22,7 +43,6 @@ export interface Programme {
   edition: string;
   heading: string;
   tagline: string;
-  caption: string;
 }
 
 // Fixture data. Replace with live city signals once the backend exists.
@@ -31,7 +51,13 @@ export const programme: Programme = {
   edition: 'Live tonight · No. 01',
   heading: 'Sound-Place',
   tagline: 'Two cities, one orchestra of strings',
-  caption: 'Lisbon is answering Tbilisi',
+};
+
+export const conversation: Conversation = {
+  mode: 'answering',
+  answerer: 'lisbon',
+  caller: 'tbilisi',
+  key: 'D minor',
 };
 
 export const cities: City[] = [
@@ -43,7 +69,11 @@ export const cities: City[] = [
     phase: 'Golden hour',
     description: 'Busy streets, a soft breeze, the light going low.',
     nowPlaying: 'Warm, slow strings',
-    color: '#e39a4a',
+    pieces: [
+      { name: 'Amber motif', playing: true },
+      { name: 'Low tide texture', playing: true },
+      { name: 'Rooftop pizzicato', playing: false },
+    ],
     image: '/images/lisbon.jpg',
     imageAlt: 'Lisbon rooftops and the Tagus at dusk',
     credit: {
@@ -61,7 +91,12 @@ export const cities: City[] = [
     phase: 'Night',
     description: 'Quiet streets, still air, city lights.',
     nowPlaying: 'Low, dark drone',
-    color: '#6fb3d2',
+    pieces: [
+      { name: 'Narikala drone', playing: true },
+      { name: 'Kura at night', playing: false },
+      { name: 'Sparse harmonics', playing: false },
+    ],
+    note: 'Tonight’s traffic is estimated.',
     image: '/images/tbilisi.jpg',
     imageAlt: 'Tbilisi at night seen from Narikala',
     credit: {
@@ -72,3 +107,13 @@ export const cities: City[] = [
     },
   },
 ];
+
+export function captionFor(c: Conversation, all: City[]): string {
+  const name = (id?: CityId) => all.find((x) => x.id === id)?.name ?? '';
+  if (c.mode === 'answering') {
+    const tail = c.key ? `, both in ${c.key}` : '';
+    return `${name(c.answerer)} is answering ${name(c.caller)}${tail}`;
+  }
+  if (c.mode === 'sharing') return `Both cities in ${c.key ?? 'one key'}`;
+  return 'Each city in its own light';
+}

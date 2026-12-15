@@ -2,11 +2,14 @@
 import Base from '../layouts/Base.astro';
 import CityPanel from '../components/CityPanel.astro';
 import Weave from '../components/Weave.astro';
-import { cities, programme } from '../data/cities';
+import Credits from '../components/Credits.astro';
+import { cities, conversation, programme, captionFor } from '../data/cities';
+
+const caption = captionFor(conversation, cities);
 ---
 
 <Base>
-  <main class="ed">
+  <main class="ed" data-player data-state="idle">
     <div class="top"><span>{programme.credit}</span><span>{programme.edition}</span></div>
     <header class="title">
       <h1>{programme.heading}</h1>
@@ -15,25 +18,86 @@ import { cities, programme } from '../data/cities';
     <section class="pan">
       {cities.map((city) => <CityPanel city={city} />)}
     </section>
-    <Weave />
-    <div class="cap">{programme.caption}</div>
+    <Weave mode={conversation.mode} />
+    <p class="cap" aria-live="polite">{caption}</p>
     <div class="bot">
-      <button class="b1" type="button">Listen</button>
-      <button class="b2" type="button">This feels like the city</button>
+      <button class="listen" type="button" data-play>Listen</button>
+      <p class="status" role="status" data-status></p>
     </div>
+    <Credits cities={cities} />
   </main>
 </Base>
 
+<script>
+  // Fixture behaviour: there is no audio yet. The states below match what
+  // the real player will report (idle, loading, playing, paused).
+  type State = 'idle' | 'loading' | 'playing' | 'paused';
+
+  const root = document.querySelector<HTMLElement>('[data-player]')!;
+  const play = root.querySelector<HTMLButtonElement>('[data-play]')!;
+  const status = root.querySelector<HTMLElement>('[data-status]')!;
+  const feelButtons = root.querySelectorAll<HTMLButtonElement>('[data-feel]');
+
+  const labels: Record<State, string> = {
+    idle: 'Listen',
+    loading: 'Tuning the strings…',
+    playing: 'Pause',
+    paused: 'Listen',
+  };
+
+  function setState(state: State) {
+    root.dataset.state = state;
+    play.textContent = labels[state];
+    play.disabled = state === 'loading';
+    play.setAttribute('aria-busy', String(state === 'loading'));
+    status.textContent = state === 'loading' ? 'Tuning the strings…' : '';
+    feelButtons.forEach((b) => (b.disabled = state !== 'playing'));
+  }
+
+  play.addEventListener('click', () => {
+    const state = root.dataset.state as State;
+    if (state === 'playing') {
+      setState('paused');
+    } else {
+      setState('loading');
+      window.setTimeout(() => setState('playing'), 1400);
+    }
+  });
+
+  feelButtons.forEach((button) => {
+    const original = button.textContent ?? '';
+    button.addEventListener('click', () => {
+      button.textContent = 'Noted';
+      button.classList.add('noted');
+      status.textContent = `Noted, that felt like ${button.dataset.name}.`;
+      window.setTimeout(() => {
+        button.textContent = original;
+        button.classList.remove('noted');
+        status.textContent = '';
+      }, 2600);
+    });
+  });
+</script>
+
 <style>
   .ed { font-family: var(--serif); background: var(--bg); color: var(--text); border-radius: 14px; overflow: hidden; max-width: 760px; width: 100%; }
-  .top { display: flex; justify-content: space-between; padding: 12px 18px; font: 12px/1 var(--sans); letter-spacing: .14em; text-transform: uppercase; border-bottom: 1px solid var(--rule); color: var(--muted-strong); }
+  @media (max-width: 480px) { .ed { border-radius: 0; overflow: visible; } }
+
+  .top { display: flex; justify-content: space-between; gap: 12px; padding: 12px 18px; font: italic 14px/1.2 var(--serif); letter-spacing: .02em; border-bottom: 1px solid var(--rule); color: var(--muted-strong); }
   .title { padding: 24px 18px 18px; text-align: center; }
   .title h1 { margin: 0; font-weight: 400; font-size: 42px; line-height: 1; font-style: italic; color: var(--text-strong); }
-  .title p { margin: 10px 0 0; font: 13px var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
-  .pan { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; padding: 6px 18px 18px; }
-  .cap { text-align: center; font: italic 15px var(--serif); padding: 0 18px 16px; color: var(--muted); }
-  .bot { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; padding: 0 18px 20px; }
-  button { cursor: pointer; padding: 10px 24px; font: 12px var(--sans); letter-spacing: .14em; text-transform: uppercase; }
-  .b1 { background: var(--lisbon-bright); color: var(--bg); border: 1px solid var(--lisbon-bright); }
-  .b2 { background: transparent; border: 1px solid var(--outline); color: var(--text); }
+  .title p { margin: 10px 0 0; font: italic 17px var(--serif); color: var(--muted); }
+  .pan { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; padding: 6px 18px 20px; }
+
+  .cap { margin: 0; text-align: center; font: italic 17px var(--serif); padding: 4px 18px 16px; color: var(--text-soft); }
+
+  .bot { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 0 18px 20px; }
+  .status { margin: 0; min-height: 1.4em; font: italic 14px var(--serif); color: var(--muted); }
+  .listen { cursor: pointer; padding: 12px 38px; border-radius: 999px; border: 1px solid var(--accent-fill); background: var(--accent-fill); color: var(--on-accent); font: italic 18px var(--serif); }
+  .listen:disabled { opacity: .7; cursor: default; }
+
+  /* On small screens the main action stays within reach. */
+  @media (max-width: 480px) {
+    .bot { position: sticky; bottom: 0; background: var(--bg); border-top: 1px solid var(--rule); padding-top: 12px; }
+  }
 </style>

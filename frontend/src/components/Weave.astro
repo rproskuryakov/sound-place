@@ -1,12 +1,48 @@
+---
+import type { ConversationMode } from '../data/cities';
+
+interface Props {
+  mode: ConversationMode;
+}
+const { mode } = Astro.props;
+
+// Answering: Lisbon's line trails Tbilisi's. Sharing: the lines nearly coincide.
+// Apart: the lines run separately and never cross.
+const paths: Record<ConversationMode, { lisbon: string; tbilisi: string; label: string }> = {
+  answering: {
+    lisbon: 'M0 26 C40 4,80 4,120 21 S200 37,240 19 S340 7,400 18',
+    tbilisi: 'M0 16 C50 36,90 36,130 23 S210 3,250 21 S340 36,400 25',
+    label: 'Two lines weaving together, one per city, as the cities answer each other',
+  },
+  sharing: {
+    lisbon: 'M0 22 C40 6,80 6,120 20 S200 34,240 20 S340 8,400 20',
+    tbilisi: 'M0 18 C40 8,80 8,120 21 S200 32,240 22 S340 10,400 22',
+    label: 'Two lines moving almost as one, as the cities share a key',
+  },
+  apart: {
+    lisbon: 'M0 11 C50 4,100 4,150 11 S250 18,300 11 S360 5,400 10',
+    tbilisi: 'M0 30 C50 37,100 37,150 30 S250 23,300 30 S360 36,400 31',
+    label: 'Two separate lines, one per city, each in its own light',
+  },
+};
+const p = paths[mode];
+---
+
 <div class="dia">
-  <svg viewBox="0 0 400 40" role="img" aria-labelledby="weave-title">
-    <title id="weave-title">Two lines weaving together, one per city</title>
-    <path d="M0 26 C40 4,80 4,120 21 S200 37,240 19 S340 7,400 18" fill="none" stroke="var(--lisbon)" stroke-width="1.6" />
-    <path d="M0 16 C50 36,90 36,130 23 S210 3,250 21 S340 36,400 25" fill="none" stroke="var(--tbilisi)" stroke-width="1.6" />
+  <svg viewBox="0 0 400 40" role="img" aria-labelledby="weave-title" data-weave>
+    <title id="weave-title">{p.label}</title>
+    <g class="sway">
+      <path d={p.lisbon} fill="none" stroke="var(--lisbon)" stroke-width="1.6" />
+      <path d={p.tbilisi} fill="none" stroke="var(--tbilisi)" stroke-width="1.6" />
+    </g>
   </svg>
 </div>
 
 <style>
-  .dia { padding: 16px 18px 6px; border-top: 1px solid var(--rule); }
+  .dia { padding: 16px 18px 6px; border-top: 1px solid var(--rule); overflow: hidden; }
   svg { width: 100%; height: auto; }
+  @media (prefers-reduced-motion: no-preference) {
+    :global([data-state='playing']) .sway { animation: sway 9s ease-in-out infinite alternate; }
+    @keyframes sway { from { transform: translateX(-6px); } to { transform: translateX(6px); } }
+  }
 </style>

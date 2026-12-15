@@ -1,4 +1,6 @@
 :root {
+  color-scheme: dark;
+
   --bg-page: #050403;
   --bg: #0e0c0b;
   --bg-card: #1a1613;
@@ -9,9 +11,17 @@
   --muted-strong: #b9ad9a;
   --rule: #3a322a;
   --outline: #6b5e4d;
+
+  /* Lines and dots */
   --lisbon: #e39a4a;
-  --lisbon-bright: #e9b55f;
   --tbilisi: #6fb3d2;
+  /* Text on the page background */
+  --lisbon-text: #e39a4a;
+  --tbilisi-text: #6fb3d2;
+  /* Primary button */
+  --accent-fill: #e9b55f;
+  --on-accent: #0e0c0b;
+
   --serif: Georgia, 'Times New Roman', serif;
   --sans: system-ui, sans-serif;
 }
@@ -25,7 +35,11 @@ body {
   font-family: var(--sans);
 }
 
+@media (max-width: 480px) {
+  body { padding: 0; }
+}
+
 :focus-visible {
-  outline: 2px solid var(--lisbon-bright);
+  outline: 2px solid var(--accent-fill);
   outline-offset: 2px;
 }
